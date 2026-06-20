@@ -1,0 +1,22 @@
+# secrets
+.env
+.env.local
+.env.*.local
+
+# tooling
+.claude/
+.playwright-mcp/
+**/.codex/
+**/.cursor/
+**/.impeccable/
+**/dev.log
+
+# root npm (delegates to fcaio-next)
+node_modules/
+
+# next app (see fcaio-next/.gitignore)
+fcaio-next/node_modules/
+fcaio-next/.next/
+fcaio-next/out/
+fcaio-next/data/
+fcaio-next/.vercel/

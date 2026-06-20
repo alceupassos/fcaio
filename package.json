@@ -1,0 +1,10 @@
+{
+  "name": "fcaio",
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev --prefix fcaio-next",
+    "build": "npm run build --prefix fcaio-next",
+    "start": "npm run start --prefix fcaio-next",
+    "lint": "npm run lint --prefix fcaio-next"
+  }
+}
