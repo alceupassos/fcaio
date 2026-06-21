@@ -1,13 +1,10 @@
 import AiChatButton from "@/components/ai-chat/AiChatButton";
+import HeroVideo from "@/components/sections/HeroVideo";
 
 export default function Hero() {
   return (
     <section className="hero" id="top">
-      <div className="hero-video">
-        <video autoPlay muted loop playsInline preload="auto">
-          <source src="/video1.mp4" type="video/mp4" />
-        </video>
-      </div>
+      <HeroVideo />
       <div className="hero-grid-ov" />
 
       <div className="hero-top">

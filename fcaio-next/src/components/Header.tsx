@@ -12,6 +12,7 @@ const links = [
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -19,6 +20,23 @@ export default function Header() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // fechar o menu mobile com ESC ou ao voltar para desktop
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 880) setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [menuOpen]);
 
   return (
     <header className={scrolled ? "scrolled" : undefined}>
@@ -30,7 +48,7 @@ export default function Header() {
           </span>
           <span className="mono-tag">fCAIO</span>
         </a>
-        <nav className="nav-links">
+        <nav className="nav-links" aria-label="Navegação principal">
           {links.map((l) => (
             <a key={l.href} href={l.href}>
               {l.label}
@@ -40,16 +58,40 @@ export default function Header() {
             Agendar conversa
           </a>
         </nav>
-        <a
-          href="#contato"
+        <button
+          type="button"
           className="burger"
-          aria-label="Ir para contato"
+          aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          onClick={() => setMenuOpen((v) => !v)}
         >
           <span />
           <span />
           <span />
-        </a>
+        </button>
       </div>
+
+      <nav
+        id="mobile-menu"
+        className={`mobile-menu wrap${menuOpen ? " open" : ""}`}
+        aria-label="Navegação principal"
+        aria-hidden={!menuOpen}
+        inert={!menuOpen ? true : undefined}
+      >
+        {links.map((l) => (
+          <a key={l.href} href={l.href} onClick={() => setMenuOpen(false)}>
+            {l.label}
+          </a>
+        ))}
+        <a
+          href="#contato"
+          className="nav-cta"
+          onClick={() => setMenuOpen(false)}
+        >
+          Agendar conversa
+        </a>
+      </nav>
     </header>
   );
 }

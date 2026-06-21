@@ -7,9 +7,8 @@ export default function Process() {
     <section className="sec" id="processo">
       <div className="wrap">
         <Reveal className="sec-head">
-          <span className="eyebrow">Como funciona</span>
           <h2>
-            Quatro fases, do <em>diagnóstico</em> à escala.
+            Quatro fases, do <span className="wt">diagnóstico</span> à escala.
           </h2>
           <p>
             Um percurso linear e mensurável. Cada fase entrega um artefato
@@ -18,7 +17,14 @@ export default function Process() {
         </Reveal>
 
         <Reveal className="proc-banner" delay={1}>
-          <img src="/imag1.png" alt="Estratégia, planejamento, execução e resultados" />
+          <img
+            src="/imag1.png"
+            alt="Estratégia, planejamento, execução e resultados"
+            width={1672}
+            height={941}
+            loading="lazy"
+            decoding="async"
+          />
           <div className="proc-banner-ov" />
           <div className="proc-legend">
             {procLegend.map((l) => (

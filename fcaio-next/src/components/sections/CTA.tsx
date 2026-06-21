@@ -5,7 +5,6 @@ export default function CTA() {
     <section className="cta sec" id="contato">
       <div className="glow" />
       <div className="wrap">
-        <span className="eyebrow">Agende uma conversa</span>
         <h2>
           Descubra onde a IA gera <em>resultado rápido</em> na sua empresa.
         </h2>

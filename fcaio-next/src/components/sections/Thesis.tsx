@@ -6,7 +6,6 @@ export default function Thesis() {
     <section className="thesis sec">
       <div className="wrap thesis-grid">
         <Reveal className="thesis-copy">
-          <span className="num">{"// O PROBLEMA"}</span>
           <h2>
             Comprar licenças não é
             <br />
@@ -28,7 +27,14 @@ export default function Thesis() {
           </p>
         </Reveal>
         <Reveal className="figure" delay={2}>
-          <img src="/imag2.png" alt="O custo de adotar IA sem estratégia" />
+          <img
+            src="/imag2.png"
+            alt="O custo de adotar IA sem estratégia"
+            width={1448}
+            height={1086}
+            loading="lazy"
+            decoding="async"
+          />
           <span className="frame" />
           <span className="tag-gold">DIAGNÓSTICO</span>
           <span className="cap">O custo de adotar IA sem estratégia</span>

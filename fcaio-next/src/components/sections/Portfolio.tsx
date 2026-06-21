@@ -6,7 +6,6 @@ export default function Portfolio() {
     <section className="port sec">
       <div className="wrap">
         <Reveal className="sec-head">
-          <span className="eyebrow">Portfólio</span>
           <h2>
             Um <em>ecossistema</em> de plataformas em operação.
           </h2>

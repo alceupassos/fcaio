@@ -7,9 +7,9 @@ export default function Areas() {
     <section className="areas sec" id="areas">
       <div className="wrap">
         <Reveal className="sec-head">
-          <span className="eyebrow">Áreas de atuação</span>
           <h2>
-            Onde a IA passa a <em>trabalhar</em> pela empresa.
+            Onde a IA passa a <span className="wt">trabalhar</span> pela
+            empresa.
           </h2>
           <p>
             Cinco frentes em que agentes e automação geram resultado mensurável
@@ -18,11 +18,18 @@ export default function Areas() {
         </Reveal>
         <div className="bento">
           <Reveal className="cardA media">
-            <img src="/imag3.png" alt="Inteligência operacional em tempo real" />
+            <img
+              src="/imag3.png"
+              alt="Inteligência operacional em tempo real"
+              width={1672}
+              height={941}
+              loading="lazy"
+              decoding="async"
+            />
             <div className="ov" />
             <div className="ov-txt">
               <span className="k">Painel ao vivo</span>
-              <h4>Inteligência operacional, em tempo real</h4>
+              <h3>Inteligência operacional, em tempo real</h3>
             </div>
           </Reveal>
 
@@ -37,7 +44,7 @@ export default function Areas() {
                 <div className="ic">
                   <Icon size={18} strokeWidth={1.6} />
                 </div>
-                <h4>{a.title}</h4>
+                <h3>{a.title}</h3>
                 <p>{a.desc}</p>
                 <ul>
                   {a.tags.map((t) => (

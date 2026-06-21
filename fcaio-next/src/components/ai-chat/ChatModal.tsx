@@ -30,6 +30,8 @@ export default function ChatModal() {
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const lastFocused = useRef<HTMLElement | null>(null);
 
   // captura de lead
   const [showLead, setShowLead] = useState(false);
@@ -91,6 +93,39 @@ export default function ChatModal() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen, close]);
+
+  // trap de foco dentro do painel + restauração ao fechar
+  useEffect(() => {
+    if (!isOpen) return;
+    lastFocused.current = document.activeElement as HTMLElement;
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const panel = panelRef.current;
+      if (!panel) return;
+      const items = panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
+      );
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (panel && active && !panel.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onTab);
+    return () => {
+      document.removeEventListener("keydown", onTab);
+      lastFocused.current?.focus?.();
+    };
+  }, [isOpen]);
 
   // foco e scroll
   useEffect(() => {
@@ -193,6 +228,7 @@ export default function ChatModal() {
 
           {/* painel lateral (sidebar) ancorado à direita */}
           <motion.div
+            ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-label="Conversa com a Versão IA do Alceu"
@@ -225,14 +261,14 @@ export default function ChatModal() {
                 type="button"
                 onClick={close}
                 aria-label="Fechar chat"
-                className="flex h-8 w-8 flex-none items-center justify-center rounded-full text-[var(--paper)] transition hover:bg-[rgba(247,248,245,0.12)]"
+                className="flex h-11 w-11 flex-none items-center justify-center rounded-full text-[var(--paper)] transition hover:bg-[rgba(var(--paper-rgb),0.12)]"
               >
                 <X size={18} />
               </button>
             </div>
 
             {/* seletor de modo */}
-            <div className="flex items-center gap-2 border-b border-[var(--line)] bg-[var(--paper-2)] px-4 py-2.5">
+            <div className="flex items-center gap-2 border-b border-[var(--line)] bg-[var(--paper-2)] px-5 py-2.5">
               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--ink-faint)]">
                 Modo
               </span>
@@ -256,7 +292,7 @@ export default function ChatModal() {
             {/* mensagens */}
             <div
               ref={scrollRef}
-              className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+              className="flex-1 space-y-3 overflow-y-auto px-5 py-4"
             >
               {messages.map((m, i) => (
                 <Bubble key={i} role={m.role} content={m.content} />
@@ -266,7 +302,10 @@ export default function ChatModal() {
                   <Bubble role="assistant" content="" typing />
                 )}
               {error && (
-                <p className="rounded-[var(--r)] border border-[#d8b4a8] bg-[#fbeee9] px-3 py-2 text-[13px] text-[#9a3a26]">
+                <p
+                  role="alert"
+                  className="rounded-[var(--r)] border border-[var(--danger-line)] bg-[var(--danger-bg)] px-3 py-2 text-[13px] text-[var(--danger)]"
+                >
                   {error}
                 </p>
               )}
@@ -283,13 +322,16 @@ export default function ChatModal() {
                   transition={{ duration: 0.25 }}
                   className="overflow-hidden border-t border-[var(--line)] bg-[var(--paper-2)]"
                 >
-                  <div className="space-y-2 px-4 py-3">
+                  <div className="space-y-2 px-5 py-3">
                     <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--moss)]">
                       Deixe seu contato — o Alceu retorna
                     </p>
                     <div className="grid grid-cols-2 gap-2">
                       <input
                         required
+                        aria-label="Nome (obrigatório)"
+                        aria-required="true"
+                        autoComplete="name"
                         value={lead.name}
                         onChange={(e) =>
                           setLead({ ...lead, name: e.target.value })
@@ -300,6 +342,9 @@ export default function ChatModal() {
                       <input
                         required
                         type="email"
+                        aria-label="E-mail corporativo (obrigatório)"
+                        aria-required="true"
+                        autoComplete="email"
                         value={lead.email}
                         onChange={(e) =>
                           setLead({ ...lead, email: e.target.value })
@@ -308,6 +353,9 @@ export default function ChatModal() {
                         className="col-span-2 rounded-[var(--r)] border border-[var(--line-strong)] bg-[var(--white)] px-3 py-2 text-[14px] outline-none focus:border-[var(--forest)]"
                       />
                       <input
+                        type="tel"
+                        aria-label="Telefone"
+                        autoComplete="tel"
                         value={lead.phone}
                         onChange={(e) =>
                           setLead({ ...lead, phone: e.target.value })
@@ -316,6 +364,8 @@ export default function ChatModal() {
                         className="rounded-[var(--r)] border border-[var(--line-strong)] bg-[var(--white)] px-3 py-2 text-[14px] outline-none focus:border-[var(--forest)]"
                       />
                       <input
+                        aria-label="Empresa"
+                        autoComplete="organization"
                         value={lead.company}
                         onChange={(e) =>
                           setLead({ ...lead, company: e.target.value })
@@ -325,7 +375,9 @@ export default function ChatModal() {
                       />
                     </div>
                     {leadError && (
-                      <p className="text-[12px] text-[#9a3a26]">{leadError}</p>
+                      <p role="alert" className="text-[12px] text-[var(--danger)]">
+                        {leadError}
+                      </p>
                     )}
                     <div className="flex items-center gap-2">
                       <button
@@ -358,7 +410,7 @@ export default function ChatModal() {
             </AnimatePresence>
 
             {/* input */}
-            <div className="border-t border-[var(--line)] bg-[var(--white)] p-3">
+            <div className="border-t border-[var(--line)] bg-[var(--white)] px-5 py-3">
               <div className="flex items-end gap-2 rounded-[var(--r)] border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-2 focus-within:border-[var(--forest)]">
                 <textarea
                   ref={inputRef}
@@ -366,6 +418,7 @@ export default function ChatModal() {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={onKeyDown}
                   rows={1}
+                  aria-label="Escreva sua mensagem"
                   placeholder="Escreva sua mensagem…"
                   className="max-h-28 flex-1 resize-none bg-transparent text-[15px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-faint)]"
                 />
@@ -373,13 +426,13 @@ export default function ChatModal() {
                   type="button"
                   onClick={send}
                   disabled={loading || !input.trim()}
-                  aria-label="Enviar"
-                  className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-[var(--forest)] text-[var(--paper)] transition enabled:hover:bg-[var(--forest-2)] disabled:opacity-40"
+                  aria-label="Enviar mensagem"
+                  className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-[var(--forest)] text-[var(--paper)] transition enabled:hover:bg-[var(--forest-2)] disabled:opacity-40"
                 >
                   <Send size={16} strokeWidth={1.8} />
                 </button>
               </div>
-              <div className="mt-1.5 flex items-center justify-between gap-2 px-1">
+              <div className="mt-2 flex items-center justify-between gap-2 px-0">
                 <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-faint)]">
                   Diagnóstico sem compromisso.
                 </p>
@@ -418,7 +471,8 @@ function ModeButton({
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] tracking-[0.04em] transition ${
+      aria-pressed={active}
+      className={`flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-[11px] tracking-[0.04em] transition ${
         active
           ? "border-[var(--forest)] bg-[var(--forest)] text-[var(--paper)]"
           : "border-[var(--line-strong)] text-[var(--ink-soft)] hover:border-[var(--forest)]"
@@ -457,12 +511,16 @@ function Bubble({
 
 function TypingDots() {
   return (
-    <span className="inline-flex items-center gap-1 py-1">
+    <span
+      className="inline-flex items-center gap-1 py-1"
+      role="status"
+      aria-label="Digitando"
+    >
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--moss)]"
-          style={{ animationDelay: `${i * 0.15}s` }}
+          className="typing-dot h-1.5 w-1.5 rounded-full bg-[var(--moss)]"
+          style={{ animationDelay: `${i * 0.18}s` }}
         />
       ))}
     </span>

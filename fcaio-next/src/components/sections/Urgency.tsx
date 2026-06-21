@@ -6,7 +6,6 @@ export default function Urgency() {
     <section className="urg sec">
       <div className="wrap">
         <Reveal className="sec-head" >
-          <span className="eyebrow">Por que agora</span>
           <h2>
             A IA deixou de ser tendência. É <em>mudança estrutural.</em>
           </h2>

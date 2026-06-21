@@ -9,7 +9,6 @@ export default function Agentic() {
       <div className="wrap">
         <div className="ag-grid">
           <Reveal>
-            <span className="eyebrow">Agentic AI</span>
             <h2>
               A próxima geração não responde. <em>Ela executa.</em>
             </h2>
@@ -34,15 +33,14 @@ export default function Agentic() {
             </div>
           </Reveal>
           <Reveal className="ag-visual" delay={2}>
-            <img src="/imag4.png" alt="Agentes de IA em operação" />
-            <div className="stat s1">
-              <div className="v">24/7</div>
-              <div className="l">Operação contínua</div>
-            </div>
-            <div className="stat s2">
-              <div className="v">99.2%</div>
-              <div className="l">Uptime de agentes</div>
-            </div>
+            <img
+              src="/imag4.png"
+              alt="Agentes de IA em operação"
+              width={1672}
+              height={941}
+              loading="lazy"
+              decoding="async"
+            />
           </Reveal>
         </div>
       </div>

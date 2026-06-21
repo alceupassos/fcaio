@@ -27,15 +27,25 @@
   --paper-2: #eef0ea;
   --ink: #0e1a14;
   --ink-soft: #39463f;
-  --ink-faint: #8a958e;
+  /* darkened from #8a958e (2.9:1) to clear WCAG AA 4.5:1 on --paper */
+  --ink-faint: #67726b;
   --forest: #16412f;
   --forest-2: #1f5a41;
   --moss: #2e7d52;
   --gold: #a8852f;
+  /* gold used as TEXT on light backgrounds — darker so small markers hit 4.5:1 */
+  --gold-ink: #8a6a1f;
   --gold-soft: #c9a24a;
   --line: #d8dcd3;
   --line-strong: #c2c8bc;
   --white: #ffffff;
+  /* paper as rgb channels for light-on-dark overlays (replaces scattered literals) */
+  --paper-rgb: 247, 248, 245;
+  /* danger / error role (was hard-coded #9a3a26 / #fbeee9 / #b9402f) */
+  --danger: #9a3a26;
+  --danger-ink: #b9402f;
+  --danger-line: #d8b4a8;
+  --danger-bg: #fbeee9;
   --r: 2px;
   --maxw: 1240px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -98,6 +108,16 @@ h3 {
   font-weight: 400;
   line-height: 1.02;
   letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.hero-sub,
+.sec-head p,
+.thesis-copy p,
+.about-copy p,
+.ag-lead,
+.who-sub,
+.cta p {
+  text-wrap: pretty;
 }
 .serif-i {
   font-family: var(--ff-serif);
@@ -196,13 +216,15 @@ header.scrolled {
   position: absolute;
   left: 0;
   bottom: -5px;
-  width: 0;
+  width: 100%;
   height: 1px;
   background: var(--forest);
-  transition: width 0.35s var(--ease);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease);
 }
 .nav-links a:not(.nav-cta):hover::after {
-  width: 100%;
+  transform: scaleX(1);
 }
 .nav-cta {
   border: 1px solid var(--moss);
@@ -211,7 +233,8 @@ header.scrolled {
   border-radius: 12px;
   font-size: 14px;
   font-weight: 500;
-  transition: all 0.4s var(--ease);
+  transition: background 0.4s var(--ease), color 0.4s var(--ease),
+    border-color 0.4s var(--ease);
 }
 .nav-cta:hover {
   background: var(--moss);
@@ -220,9 +243,14 @@ header.scrolled {
 .burger {
   display: none;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 5px;
   cursor: pointer;
-  padding: 6px;
+  /* 44x44 touch target (WCAG 2.5.5) */
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
   background: none;
   border: none;
 }
@@ -230,7 +258,63 @@ header.scrolled {
   width: 24px;
   height: 1.6px;
   background: var(--ink);
-  transition: 0.3s;
+  border-radius: 2px;
+  transition: transform 0.32s var(--ease), opacity 0.2s var(--ease);
+}
+.burger[aria-expanded="true"] span:nth-child(1) {
+  transform: translateY(6.6px) rotate(45deg);
+}
+.burger[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+.burger[aria-expanded="true"] span:nth-child(3) {
+  transform: translateY(-6.6px) rotate(-45deg);
+}
+
+/* mobile dropdown menu */
+.mobile-menu {
+  position: fixed;
+  top: 74px;
+  left: 0;
+  right: 0;
+  z-index: 99;
+  background: rgba(var(--paper-rgb), 0.97);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  transform-origin: top;
+  transform: translateY(-12px);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.36s var(--ease), opacity 0.28s var(--ease),
+    visibility 0s linear 0.36s;
+}
+.mobile-menu.open {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.36s var(--ease), opacity 0.28s var(--ease),
+    visibility 0s;
+}
+.mobile-menu a {
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  transition: color 0.25s, transform 0.25s var(--ease);
+}
+.mobile-menu a:hover,
+.mobile-menu a:focus-visible {
+  color: var(--forest);
+  transform: translateX(8px);
+}
+.mobile-menu .nav-cta {
+  margin-top: 16px;
+  text-align: center;
+  border-bottom: 1px solid var(--moss);
 }
 @media (max-width: 880px) {
   .nav-links {
@@ -238,6 +322,11 @@ header.scrolled {
   }
   .burger {
     display: flex;
+  }
+}
+@media (min-width: 881px) {
+  .mobile-menu {
+    display: none;
   }
 }
 
@@ -255,11 +344,13 @@ header.scrolled {
   inset: 0;
   z-index: 0;
 }
-.hero-video video {
+.hero-video video,
+.hero-video img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: saturate(1.02) brightness(1.04);
+  /* menos lavado: mais definição e cor, para o fundo ganhar presença */
+  filter: saturate(1.08) brightness(0.98) contrast(1.05);
 }
 .hero-video::after {
   content: "";
@@ -279,7 +370,15 @@ header.scrolled {
       rgba(247, 248, 245, 0) 24%,
       rgba(247, 248, 245, 0) 70%,
       rgba(247, 248, 245, 0.55) 100%
-    );
+    ),
+    /* glow forest no canto inferior-direito: profundidade + cor de marca,
+       longe da zona do texto (que segue protegida pelo paper à esquerda) */
+      radial-gradient(
+        118% 88% at 100% 100%,
+        rgba(22, 65, 47, 0.28) 0%,
+        rgba(22, 65, 47, 0.08) 32%,
+        rgba(22, 65, 47, 0) 60%
+      );
 }
 .hero-grid-ov {
   position: absolute;
@@ -319,16 +418,14 @@ header.scrolled {
   text-transform: uppercase;
   line-height: 2;
 }
-.hero-meta:last-child {
-  display: none;
-}
 .hero-meta .lbl {
   color: var(--ink-faint);
 }
 h1.hero-title {
   color: var(--forest);
   font-size: clamp(2.5rem, 6vw, 5.8rem);
-  font-weight: 300;
+  /* h1 único da página: mais encorpado que os h2 (300) — hierarquia + presença */
+  font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.03em;
   max-width: 16ch;
@@ -524,6 +621,12 @@ section {
   font-style: italic;
   color: var(--forest-2);
 }
+/* segunda voz de ênfase: por peso (reta), não itálico — quebra a fórmula
+   "serif + 1 itálico" em seções escolhidas, mantendo serif + cor de marca */
+.sec-head h2 .wt {
+  font-weight: 600;
+  color: var(--forest);
+}
 .sec-head p {
   color: var(--ink-soft);
   font-size: 1.1rem;
@@ -579,12 +682,6 @@ section {
     grid-template-columns: 1fr;
     gap: 48px;
   }
-}
-.thesis-copy .num {
-  font-family: var(--ff-mono);
-  color: var(--gold);
-  font-size: 13px;
-  letter-spacing: 0.2em;
 }
 .thesis-copy h2 {
   font-size: clamp(1.8rem, 3.6vw, 3rem);
@@ -703,12 +800,6 @@ section {
   background: var(--forest);
   color: var(--paper);
 }
-.who .eyebrow {
-  color: var(--gold-soft);
-}
-.who .eyebrow::before {
-  background: var(--gold-soft);
-}
 .who h2 {
   color: var(--paper);
   font-size: clamp(2rem, 4.4vw, 3.4rem);
@@ -759,7 +850,7 @@ section {
   color: var(--gold-soft);
   letter-spacing: 0.1em;
 }
-.who-cell h4 {
+.who-cell h3 {
   font-family: var(--ff-serif);
   font-weight: 400;
   font-size: 1.4rem;
@@ -835,7 +926,7 @@ section {
   font-family: var(--ff-mono);
   font-size: 13px;
   letter-spacing: 0.16em;
-  color: var(--gold);
+  color: var(--gold-ink);
   text-transform: uppercase;
 }
 .phase h3 {
@@ -885,7 +976,7 @@ section {
   gap: 8px;
 }
 .phase .deliver b {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 /* process banner */
 .proc-banner {
@@ -998,7 +1089,7 @@ section {
   color: var(--paper);
   border-color: var(--forest);
 }
-.cardA h4 {
+.cardA h3 {
   font-family: var(--ff-serif);
   font-weight: 400;
   font-size: 1.45rem;
@@ -1063,7 +1154,7 @@ section {
   color: var(--gold-soft);
   text-transform: uppercase;
 }
-.cardA.media .ov-txt h4 {
+.cardA.media .ov-txt h3 {
   font-family: var(--ff-serif);
   font-size: 1.5rem;
   margin-top: 6px;
@@ -1146,12 +1237,6 @@ section {
     gap: 44px;
   }
 }
-.agentic .eyebrow {
-  color: var(--moss);
-}
-.agentic .eyebrow::before {
-  background: var(--moss);
-}
 .agentic h2 {
   color: var(--forest);
   font-size: clamp(2rem, 4.6vw, 3.7rem);
@@ -1181,15 +1266,19 @@ section {
   gap: 18px;
   padding: 17px 0;
   border-bottom: 1px solid var(--line-strong);
-  transition: padding-left 0.4s var(--ease);
 }
-.ag-cap:hover {
-  padding-left: 10px;
+.ag-cap .n,
+.ag-cap .t {
+  transition: transform 0.4s var(--ease);
+}
+.ag-cap:hover .n,
+.ag-cap:hover .t {
+  transform: translateX(10px);
 }
 .ag-cap .n {
   font-family: var(--ff-mono);
   font-size: 12px;
-  color: var(--gold);
+  color: var(--gold-ink);
   width: 30px;
   flex: none;
 }
@@ -1218,11 +1307,14 @@ section {
 }
 .ag-warn {
   margin-top: 34px;
-  padding: 22px 24px;
-  border: 1px solid var(--line-strong);
-  border-left: 3px solid var(--gold);
+  padding: 22px 24px 22px 26px;
+  border: 1px solid var(--gold-soft);
   border-radius: var(--r);
-  background: var(--white);
+  background: linear-gradient(
+    180deg,
+    rgba(168, 133, 47, 0.07),
+    rgba(168, 133, 47, 0.02)
+  );
 }
 .ag-warn p {
   color: var(--forest);
@@ -1239,42 +1331,6 @@ section {
   width: 100%;
   border-radius: var(--r);
   border: 1px solid var(--line);
-}
-.ag-visual .stat {
-  position: absolute;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r);
-  padding: 13px 16px;
-  box-shadow: 0 12px 30px rgba(14, 26, 20, 0.08);
-}
-.ag-visual .stat .v {
-  font-family: var(--ff-sans);
-  font-weight: 600;
-  font-size: 1.5rem;
-  color: var(--forest);
-}
-.ag-visual .stat .l {
-  font-family: var(--ff-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  color: var(--moss);
-  text-transform: uppercase;
-  margin-top: 2px;
-}
-.ag-visual .s1 {
-  top: -18px;
-  left: -18px;
-}
-.ag-visual .s2 {
-  bottom: -18px;
-  right: -18px;
-}
-@media (max-width: 480px) {
-  .ag-visual .stat {
-    display: none;
-  }
 }
 
 /* ---------- about ---------- */
@@ -1329,9 +1385,6 @@ section {
   color: var(--ink-soft);
   text-transform: uppercase;
   margin-top: 6px;
-}
-.about-copy .eyebrow {
-  margin-bottom: 20px;
 }
 .about-copy h2 {
   font-size: clamp(1.9rem, 4vw, 3rem);
@@ -1435,7 +1488,7 @@ section {
 .port-row .pr-idx {
   font-family: var(--ff-mono);
   font-size: 13px;
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .port-row .pr-name {
   font-family: var(--ff-serif);
@@ -1548,7 +1601,7 @@ section {
   transform: translateY(1px);
 }
 .urg-col.neg li .mk {
-  color: #b9402f;
+  color: var(--danger-ink);
 }
 .urg-col.pos li .mk {
   color: var(--gold-soft);
@@ -1576,13 +1629,6 @@ section {
   z-index: 2;
   text-align: center;
   max-width: 840px;
-}
-.cta .eyebrow {
-  color: var(--gold-soft);
-  justify-content: center;
-}
-.cta .eyebrow::before {
-  background: var(--gold-soft);
 }
 .cta h2 {
   color: var(--paper);
@@ -1697,10 +1743,26 @@ footer {
   font-family: var(--ff-mono);
   font-size: 11.5px;
   letter-spacing: 0.04em;
-  color: rgba(247, 248, 245, 0.45);
+  /* raised from 0.45 (4.3:1) to clear WCAG AA at 11.5px */
+  color: rgba(var(--paper-rgb), 0.62);
 }
 .foot-bottom .mail {
   color: var(--gold-soft);
+}
+
+/* chat typing indicator — opacity wave, no vertical bounce */
+@keyframes typing-wave {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+.typing-dot {
+  animation: typing-wave 1.2s var(--ease) infinite;
 }
 
 /* reduced motion */

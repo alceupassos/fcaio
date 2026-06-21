@@ -6,7 +6,6 @@ export default function Audience() {
     <section className="who sec">
       <div className="wrap">
         <Reveal>
-          <span className="eyebrow">Para quem é</span>
           <h2>
             Liderança de IA para quem <em>decide.</em>
           </h2>
@@ -24,7 +23,7 @@ export default function Audience() {
               delay={(i % 3) as 0 | 1 | 2}
             >
               <span className="idx">{a.idx}</span>
-              <h4>{a.title}</h4>
+              <h3>{a.title}</h3>
               <p>{a.desc}</p>
               <span className="crn" />
             </Reveal>

@@ -7,7 +7,14 @@ export default function About() {
     <section className="sec" id="sobre">
       <div className="wrap about-grid">
         <Reveal className="about-photo">
-          <img src="/alceuphotooficial2claro.jpg" alt="Alceu Passos" />
+          <img
+            src="/alceuphotooficial2claro.jpg"
+            alt="Retrato de Alceu Passos, Fractional Chief AI Officer"
+            width={1844}
+            height={2304}
+            loading="lazy"
+            decoding="async"
+          />
           <span className="frame" />
           <div className="badge">
             <div className="v">30+</div>
@@ -19,7 +26,6 @@ export default function About() {
           </div>
         </Reveal>
         <Reveal className="about-copy" delay={1}>
-          <span className="eyebrow">Sobre Alceu Passos</span>
           <h2>Três décadas na fronteira entre tecnologia e negócio.</h2>
           <div className="role">Fractional Chief AI Officer (fCAIO)</div>
           <p>
