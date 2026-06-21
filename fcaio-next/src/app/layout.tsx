@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   title: "Alceu Passos — Chief AI Officer as a Service",
   description:
     "Liderança executiva para transformar Inteligência Artificial em resultado. Fractional Chief AI Officer (fCAIO) — estratégia, agentic AI e governança.",
-  metadataBase: new URL("https://caio.angra.io"),
+  metadataBase: new URL("https://fcaio.angra.io"),
 };
 
 export default function RootLayout({

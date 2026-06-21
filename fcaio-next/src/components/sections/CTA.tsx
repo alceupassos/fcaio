@@ -23,12 +23,12 @@ export default function CTA() {
           </a>
           <AiChatButton variant="ghost" label="Falar com a IA do Alceu" />
           <a
-            href="https://www.caio.angra.io"
+            href="https://www.fcaio.angra.io"
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-ghost"
           >
-            www.caio.angra.io
+            www.fcaio.angra.io
           </a>
         </div>
       </div>

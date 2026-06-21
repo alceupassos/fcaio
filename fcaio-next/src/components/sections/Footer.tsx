@@ -56,7 +56,7 @@ export default function Footer() {
             <a href="mailto:contato@angra.io" className="mail">
               contato@angra.io
             </a>{" "}
-            · www.caio.angra.io
+            · www.fcaio.angra.io
           </p>
         </div>
       </div>
